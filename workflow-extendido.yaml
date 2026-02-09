@@ -51,6 +51,13 @@ spec:
         volumeMounts:
           - name: code-volume
             mountPath: /mnt/code
+    - name: syft-scan
+      container:
+        image: anchore/syft
+        command: [sh, -c]
+        args: ["syft dir:/mnt/code -o table"]
+        volumeMounts:
+          - name: code-volume
 
   volumes:
     - name: code-volume
