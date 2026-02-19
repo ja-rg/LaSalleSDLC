@@ -3,7 +3,7 @@
 APP_NAME=lab-node
 IMAGE_NAME=$(APP_NAME):v1
 
-.PHONY: build scan-semgrep scan-trivy run-scans deploy-app delete-app open-ui
+.PHONY: build scan-semgrep scan-trivy run-scans deploy-app delete-app open-ui sbom-syft sbom-syft-table clean-results full-security
 
 build:
 	cd app && docker build -t $(IMAGE_NAME) .
@@ -24,3 +24,16 @@ delete-app:
 
 open-ui:
 	kubectl -n argo port-forward svc/argo-server 2746:2746
+
+sbom-syft:
+	docker run --rm -v ${PWD}/app:/mnt/code anchore/syft dir:/mnt/code -o json > sbom.json
+
+sbom-syft-table:
+	docker run --rm -v ${PWD}/app:/mnt/code anchore/syft dir:/mnt/code -o table
+
+clean-results:
+	rm -f sbom.json
+
+full-security:
+	make run-scans
+	make sbom-syft
